@@ -52,6 +52,8 @@ class RoleAccess {
         return 'Mécanicien Pro';
       case 'fleet':
         return 'Gestionnaire flotte';
+      case 'admin':
+        return 'Administrateur';
       default:
         return 'Conducteur';
     }
@@ -65,6 +67,8 @@ class RoleAccess {
         return 'Pro';
       case 'fleet':
         return 'Flotte';
+      case 'admin':
+        return 'Admin';
       default:
         return 'Conducteur';
     }
@@ -78,6 +82,8 @@ class RoleAccess {
         return 'b';
       case 'fleet':
         return 'o';
+      case 'admin':
+        return 'b';
       default:
         return 'g';
     }

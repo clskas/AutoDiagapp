@@ -18,6 +18,7 @@ class AuthProvider extends ChangeNotifier {
   bool get isLoggedIn => _user != null;
   bool get isMechanic => _user?.isMechanic ?? false;
   bool get isFleetManager => _user?.isFleetManager ?? false;
+  bool get isAdmin => _user?.isAdmin ?? false;
   bool get isDriver => _user == null || _user!.isDriver;
   bool get loading => _loading;
   String? get error => _error;

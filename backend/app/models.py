@@ -10,10 +10,12 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     hashed_password: Mapped[str] = mapped_column(String(255), default="")
     full_name: Mapped[str] = mapped_column(String(255), default="")
-    role: Mapped[str] = mapped_column(String(32), default="driver")  # driver, mechanic, fleet
+    role: Mapped[str] = mapped_column(String(32), default="driver")  # driver, mechanic, fleet, admin
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     auth_provider: Mapped[str] = mapped_column(String(16), default="email")  # email, google, apple
     firebase_uid: Mapped[str | None] = mapped_column(String(128), nullable=True, unique=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    subscription: Mapped["UserSubscription | None"] = relationship(back_populates="user", uselist=False)
     vehicles: Mapped[list["Vehicle"]] = relationship(
         back_populates="owner", foreign_keys="Vehicle.owner_id"
     )
@@ -110,6 +112,27 @@ class MechanicFeedback(Base):
     was_correct: Mapped[bool] = mapped_column(Boolean)
     notes: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class SubscriptionPlan(Base):
+    __tablename__ = "subscription_plans"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    name_fr: Mapped[str] = mapped_column(String(128))
+    price_eur: Mapped[float] = mapped_column(Float, default=0.0)
+    features: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    store_product_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+
+class UserSubscription(Base):
+    __tablename__ = "user_subscriptions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True, index=True)
+    plan_id: Mapped[str] = mapped_column(String(32), default="free")
+    status: Mapped[str] = mapped_column(String(16), default="active")
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    store_receipt: Mapped[str | None] = mapped_column(Text, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    user: Mapped["User"] = relationship(back_populates="subscription")
 
 
 class SensorReadingRow(Base):

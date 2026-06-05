@@ -4,14 +4,22 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import User
 from ..schemas import UserCreate, UserOut, Token, FirebaseAuthRequest
+from ..config import settings
 from ..auth import hash_password, verify_password, create_token, get_current_user
 from ..services.firebase_auth import verify_firebase_id_token, auth_provider_from_token
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-def _normalize_role(role: str) -> str:
+VALID_ROLES = ("driver", "mechanic", "fleet", "admin")
+
+
+def _normalize_role(role: str, *, allow_admin: bool = False) -> str:
     if role == "fleet_manager":
         return "fleet"
+    if role == "admin":
+        if not allow_admin:
+            raise HTTPException(400, "Rôle invalide")
+        return "admin"
     if role not in ("driver", "mechanic", "fleet"):
         raise HTTPException(400, "Rôle invalide")
     return role
@@ -21,7 +29,8 @@ def _normalize_role(role: str) -> str:
 def register(body: UserCreate, db: Session = Depends(get_db)):
     if db.query(User).filter(User.email == body.email).first():
         raise HTTPException(400, "Email déjà utilisé")
-    role = _normalize_role(body.role)
+    allow_admin = settings.allow_admin_register and body.role == "admin"
+    role = _normalize_role(body.role, allow_admin=allow_admin)
     user = User(
         email=body.email,
         hashed_password=hash_password(body.password),
@@ -39,6 +48,8 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
     user = db.query(User).filter(User.email == form.username).first()
     if not user or not verify_password(form.password, user.hashed_password):
         raise HTTPException(401, "Identifiants incorrects")
+    if not user.is_active:
+        raise HTTPException(403, "Compte suspendu")
     return Token(access_token=create_token({"sub": str(user.id)}))
 
 
@@ -71,7 +82,7 @@ def firebase_login(body: FirebaseAuthRequest, db: Session = Depends(get_db)):
             if display_name and not user.full_name:
                 user.full_name = display_name
         else:
-            role = _normalize_role(body.role)
+            role = _normalize_role(body.role, allow_admin=False)
             user = User(
                 email=email,
                 hashed_password="",

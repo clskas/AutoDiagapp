@@ -20,6 +20,7 @@ import 'providers/translation_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/mechanic_dossier_provider.dart';
 import 'providers/fleet_alert_provider.dart';
+import 'providers/subscription_provider.dart';
 import 'screens/brand_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/connect_screen.dart';
@@ -35,6 +36,7 @@ import 'screens/community_screen.dart';
 import 'screens/garage_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/elm327_test_screen.dart';
+import 'screens/subscription_screen.dart';
 import 'screens/legal_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
@@ -135,6 +137,9 @@ class AutoDiagApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (ctx) => MechanicDossierProvider(ctx.read<MechanicDossierService>()),
+        ),
+        ChangeNotifierProvider(
+          create: (ctx) => SubscriptionProvider(ctx.read<ApiService>()),
         ),
         ChangeNotifierProvider(
           create: (ctx) => FleetAlertProvider(ctx.read<ApiService>()),
@@ -260,6 +265,7 @@ class _AutoDiagShellState extends State<AutoDiagShell> {
       case 'dtc':      return DtcScreen(go: _go);
       case 'health':   return HealthScreen(go: _go);
       case 'settings':  return SettingsScreen(go: _go);
+      case 'subscription': return SubscriptionScreen(go: _go);
       case 'predictive': return PredictiveScreen(go: _go);
       case 'community': return CommunityScreen(go: _go);
       case 'garage':   return GarageScreen(go: _go);

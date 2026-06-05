@@ -48,4 +48,7 @@ class ApiConfig {
   static String serverRoot(String baseUrl) => displayHost(baseUrl);
 
   static String healthUrl(String baseUrl) => '${serverRoot(baseUrl)}/health';
+
+  /// Base URL for admin web panel (same host as API, path /admin/).
+  static String adminWebUrl(String baseUrl) => serverRoot(baseUrl);
 }

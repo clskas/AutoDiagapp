@@ -163,10 +163,10 @@ Checklist dérivée de l'état actuel du dépôt et des guides existants.
 
 | # | Tâche | Référence | Statut |
 |---|-------|----------|--------|
-| B33 | Package `in_app_purchase` + `SubscriptionScreen` | `GUIDE_COMMERCIALISATION.md` | ☐ |
-| B34 | Endpoints `subscriptions/verify`, `status`, `webhook` | Non implémentés | ☐ |
+| B33 | Package `in_app_purchase` + `SubscriptionScreen` | `GUIDE_COMMERCIALISATION.md` | ☑ (stub API + écran) |
+| B34 | Endpoints `subscriptions/verify`, `status`, `webhook` | verify + me + plans implémentés ; webhook à faire | ☑ partiel |
 | B35 | Validation serveur Google Play + Apple Server API | — | ☐ |
-| B36 | Enforcement `subscription_tier` dans JWT / middleware | — | ☐ |
+| B36 | Enforcement `subscription_tier` dans JWT / middleware | Bannière soft garage mécanicien | ☑ partiel |
 
 ### B.7 Légal & conformité
 
@@ -181,8 +181,8 @@ Checklist dérivée de l'état actuel du dépôt et des guides existants.
 | # | Tâche | Référence | Statut |
 |---|-------|----------|--------|
 | B40 | Spécification admin | `ADMIN_INTERFACE.md` | ☑ (doc) |
-| B41 | Rôle `admin` + routes `/api/v1/admin/*` | Non implémenté | ☐ |
-| B42 | Dashboard React/Vue ou Retool MVP | — | ☐ |
+| B41 | Rôle `admin` + routes `/admin/*` | Implémenté (API + UI web) | ☑ |
+| B42 | Dashboard React/Vue ou Retool MVP | UI vanilla JS à `/admin/` | ☑ (MVP) |
 
 ### B.9 Durcissement build mobile prod
 
@@ -208,8 +208,8 @@ Critique avant promesse OBD réelle
 └── A10                  (validation écran contrefaçon ELM327)
 
 Post-MVP
-├── B33–B36              (facturation complète)
-└── B40–B42              (admin panel)
+├── B35, webhook subscriptions     (facturation stores réelle)
+└── Analytics admin avancés
 ```
 
 ---

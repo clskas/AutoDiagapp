@@ -1,5 +1,7 @@
 # AutoDiag
 
+![CI](https://github.com/clskas/AutoDiagapp/actions/workflows/ci.yml/badge.svg)
+
 Application de diagnostic automobile **OBD-II** + IA — conducteurs, mécaniciens et gestionnaires de flotte.
 
 ## Structure du dépôt
@@ -33,6 +35,26 @@ py -3 -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 - Documentation interactive : http://127.0.0.1:8000/docs
 - Santé : http://127.0.0.1:8000/health
+- **Panneau admin** : http://127.0.0.1:8000/admin/
+
+### Premier compte administrateur
+
+En développement, créez un admin via le script CLI (recommandé) :
+
+```powershell
+cd backend
+py -3 scripts/create_admin.py admin@example.com VotreMotDePasse "Admin AutoDiag"
+```
+
+Alternative (bootstrap dev uniquement) : définir `ALLOW_ADMIN_REGISTER=true` dans `backend/.env`, puis :
+
+```powershell
+curl.exe -X POST http://127.0.0.1:8000/api/v1/auth/register -H "Content-Type: application/json" -d "{\"email\":\"admin@example.com\",\"password\":\"secret\",\"role\":\"admin\"}"
+```
+
+**Ne jamais activer `ALLOW_ADMIN_REGISTER` en production.**
+
+Connectez-vous sur http://127.0.0.1:8000/admin/ avec l'email et le mot de passe admin.
 
 ### Tests API
 

@@ -6,6 +6,7 @@ import '../widgets/top_bar.dart';
 import '../widgets/card.dart';
 import '../widgets/nav_bar.dart';
 import '../widgets/badge.dart' as b;
+import '../providers/subscription_provider.dart';
 import '../config/api_config.dart';
 import '../providers/storage_provider.dart';
 import '../widgets/api_url_config_dialog.dart';
@@ -201,28 +202,64 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
+                if (auth.isAdmin) ...[
+                  _sectionCard(
+                    title: 'Administration',
+                    children: [
+                      const Text(
+                        'Panneau web admin (gestion utilisateurs, flottes, KPIs).',
+                        style: TextStyle(color: AppColors.gris, fontSize: 9),
+                      ),
+                      const SizedBox(height: 6),
+                      ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Ouvrir l\'admin web', style: TextStyle(fontSize: 10)),
+                        subtitle: Text(
+                          '${ApiConfig.adminWebUrl(context.read<StorageProvider>().apiBaseUrl)}/admin/',
+                          style: const TextStyle(fontSize: 8, color: AppColors.gris),
+                        ),
+                        trailing: const Icon(Icons.open_in_new, size: 16, color: AppColors.vert),
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Admin : ${ApiConfig.adminWebUrl(context.read<StorageProvider>().apiBaseUrl)}/admin/',
+                              ),
+                              duration: const Duration(seconds: 4),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 _sectionCard(
                   title: 'Abonnement',
                   children: [
-                    const Text(
-                      'Abonnement Pro — bientôt disponible',
-                      style: TextStyle(color: AppColors.gris, fontSize: 9),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Mécanicien Pro et Flotte Premium : facturation via Google Play / App Store.',
-                      style: TextStyle(color: AppColors.gris, fontSize: 8),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Abonnements en cours de préparation.'),
-                            duration: Duration(seconds: 3),
-                          ),
+                    Builder(
+                      builder: (ctx) {
+                        final sub = ctx.watch<SubscriptionProvider>();
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              sub.current.planName,
+                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Mécanicien Pro et Flotte Premium via Google Play / App Store.',
+                              style: TextStyle(color: AppColors.gris, fontSize: 8),
+                            ),
+                            TextButton(
+                              onPressed: () => go('subscription'),
+                              child: const Text('Gérer mon abonnement', style: TextStyle(fontSize: 9)),
+                            ),
+                          ],
                         );
                       },
-                      child: const Text('En savoir plus', style: TextStyle(fontSize: 9)),
                     ),
                   ],
                 ),

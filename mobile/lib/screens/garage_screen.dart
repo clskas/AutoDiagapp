@@ -10,6 +10,7 @@ import '../providers/garage_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/mechanic_dossier_provider.dart';
 import '../services/garage_service.dart';
+import '../providers/subscription_provider.dart';
 import '../providers/translation_provider.dart';
 import '../models/customer_vehicle.dart';
 
@@ -29,6 +30,7 @@ class _GarageScreenState extends State<GarageScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (context.read<AuthProvider>().isMechanic) {
         context.read<MechanicDossierProvider>().load();
+        context.read<SubscriptionProvider>().load();
       }
     });
   }
@@ -39,8 +41,10 @@ class _GarageScreenState extends State<GarageScreen> {
     final tp = context.watch<TranslationProvider>();
     final auth = context.watch<AuthProvider>();
     final dossier = context.watch<MechanicDossierProvider>();
+    final subscription = context.watch<SubscriptionProvider>();
     final garages = gp.searchQuery.isNotEmpty ? gp.results : gp.all;
     final certCount = gp.certified.length;
+    final showProBanner = auth.isMechanic && !subscription.hasProAccess;
 
     return Column(
       children: [
@@ -51,6 +55,38 @@ class _GarageScreenState extends State<GarageScreen> {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
             child: ListView(
               children: [
+                if (showProBanner)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.orange.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.orange.withValues(alpha: 0.4)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.workspace_premium, size: 18, color: AppColors.orange),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Essai gratuit — Mécanicien Pro recommandé',
+                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
+                              ),
+                              TextButton(
+                                onPressed: () => widget.go('subscription'),
+                                style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero),
+                                child: const Text('Voir les offres', style: TextStyle(fontSize: 9)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (auth.isMechanic) ...[
                   _mechanicHeader(dossier),
                   const SizedBox(height: 8),

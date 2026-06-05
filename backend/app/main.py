@@ -1,11 +1,16 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from pathlib import Path
 from .config import settings
 from .database import engine, Base, migrate_schema
-from .routers import auth, vehicles, dtc, diagnostics, ml, fleet, sync, community, partners, mechanic, notifications
+from .routers import auth, vehicles, dtc, diagnostics, ml, fleet, sync, community, partners, mechanic, notifications, admin, subscriptions
 
 Base.metadata.create_all(bind=engine)
 migrate_schema()
+
+ADMIN_UI_DIR = Path(__file__).resolve().parent / "admin_ui"
 
 app = FastAPI(
     title=settings.app_name,
@@ -21,7 +26,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-api = FastAPI()
 prefix = "/api/v1"
 
 app.include_router(auth.router, prefix=f"{prefix}")
@@ -35,11 +39,25 @@ app.include_router(community.router, prefix=f"{prefix}")
 app.include_router(partners.router, prefix=f"{prefix}")
 app.include_router(mechanic.router, prefix=f"{prefix}")
 app.include_router(notifications.router, prefix=f"{prefix}")
+app.include_router(subscriptions.router, prefix=f"{prefix}")
+app.include_router(admin.router)
+
+
+@app.get("/admin/")
+def admin_index():
+    index = ADMIN_UI_DIR / "index.html"
+    if index.is_file():
+        return FileResponse(index)
+    return {"error": "Interface admin non trouvée"}
+
+
+if ADMIN_UI_DIR.is_dir():
+    app.mount("/admin/static", StaticFiles(directory=ADMIN_UI_DIR / "static"), name="admin-static")
 
 
 @app.get("/")
 def root():
-    return {"app": settings.app_name, "docs": "/docs", "api": "/api/v1"}
+    return {"app": settings.app_name, "docs": "/docs", "api": "/api/v1", "admin": "/admin/"}
 
 
 @app.get("/health")

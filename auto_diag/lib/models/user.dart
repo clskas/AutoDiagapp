@@ -14,6 +14,7 @@ class AppUser {
   bool get isMechanic => role == 'mechanic';
   bool get isFleetManager => role == 'fleet';
   bool get isDriver => role == 'driver';
+  bool get isAdmin => role == 'admin';
 
   factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
         id: j['id'] as int,

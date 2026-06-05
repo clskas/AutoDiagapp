@@ -253,31 +253,67 @@ class ApiService {
 
 
   Future<List<dynamic>?> fetchFleetDashboard({int? scoreLt}) async {
-
     try {
-
       final q = scoreLt != null ? '?score_lt=$scoreLt' : '';
-
       final r = await http.get(
-
         Uri.parse('$baseUrl/fleet/dashboard$q'),
-
         headers: _headers,
-
       );
-
       if (r.statusCode == 200) return jsonDecode(r.body) as List<dynamic>;
-
     } catch (e) {
-
       debugPrint('Fleet dashboard offline: $e');
-
     }
-
     return null;
-
   }
 
-}
+  Future<List<Map<String, dynamic>>> fetchSubscriptionPlans() async {
+    try {
+      final r = await http
+          .get(Uri.parse('$baseUrl/subscriptions/plans'), headers: _headers)
+          .timeout(const Duration(seconds: 5));
+      if (r.statusCode == 200) {
+        return (jsonDecode(r.body) as List)
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList();
+      }
+    } catch (e) {
+      debugPrint('Subscription plans offline: $e');
+    }
+    return [];
+  }
 
+  Future<Map<String, dynamic>?> fetchMySubscription() async {
+    if (_token == null) return null;
+    try {
+      final r = await http
+          .get(Uri.parse('$baseUrl/subscriptions/me'), headers: _headers)
+          .timeout(const Duration(seconds: 5));
+      if (r.statusCode == 200) return jsonDecode(r.body) as Map<String, dynamic>;
+    } catch (e) {
+      debugPrint('Subscription me offline: $e');
+    }
+    return null;
+  }
+
+  Future<Map<String, dynamic>?> verifySubscription(String planId) async {
+    if (_token == null) return null;
+    try {
+      final r = await http
+          .post(
+            Uri.parse('$baseUrl/subscriptions/verify'),
+            headers: _headers,
+            body: jsonEncode({
+              'plan_id': planId,
+              'store': 'google_play',
+              'receipt_token': 'dev-stub',
+            }),
+          )
+          .timeout(const Duration(seconds: 8));
+      if (r.statusCode == 200) return jsonDecode(r.body) as Map<String, dynamic>;
+    } catch (e) {
+      debugPrint('Subscription verify failed: $e');
+    }
+    return null;
+  }
+}
 

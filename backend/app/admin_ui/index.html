@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AutoDiag Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/admin/static/style.css" />
+</head>
+<body class="bg-slate-100 min-h-screen">
+  <div id="login-view" class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-xl shadow-lg p-8 w-full max-w-md">
+      <h1 class="text-2xl font-bold text-slate-800 mb-1">AutoDiag Admin</h1>
+      <p class="text-sm text-slate-500 mb-6">Connexion administrateur</p>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+          <input type="email" id="login-email" required class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Mot de passe</label>
+          <input type="password" id="login-password" required class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <p id="login-error" class="text-red-600 text-sm hidden"></p>
+        <button type="submit" class="w-full bg-emerald-600 text-white rounded-lg py-2 font-semibold hover:bg-emerald-700">
+          Se connecter
+        </button>
+      </form>
+      <details class="mt-4 text-xs text-slate-500">
+        <summary>Coller un JWT existant</summary>
+        <textarea id="token-paste" rows="3" class="w-full border rounded mt-2 text-xs p-2" placeholder="Bearer token…"></textarea>
+        <button type="button" id="token-use" class="mt-2 text-emerald-700 underline">Utiliser ce token</button>
+      </details>
+    </div>
+  </div>
+
+  <div id="app-view" class="hidden">
+    <header class="bg-slate-800 text-white px-6 py-4 flex justify-between items-center">
+      <div>
+        <span class="font-bold text-lg">AutoDiag Admin</span>
+        <span class="text-slate-400 text-sm ml-2" id="admin-email"></span>
+      </div>
+      <button id="logout-btn" class="text-sm bg-slate-700 px-3 py-1 rounded hover:bg-slate-600">Déconnexion</button>
+    </header>
+    <div class="flex min-h-[calc(100vh-64px)]">
+      <nav class="w-56 bg-white border-r p-4 space-y-1">
+        <button data-section="dashboard" class="nav-btn w-full text-left px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 font-medium">Tableau de bord</button>
+        <button data-section="users" class="nav-btn w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50">Utilisateurs</button>
+        <button data-section="fleets" class="nav-btn w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50">Flottes</button>
+        <button data-section="alerts" class="nav-btn w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50">Alertes</button>
+        <button data-section="subscriptions" class="nav-btn w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50">Abonnements</button>
+        <button data-section="feedback" class="nav-btn w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50">Feedback IA</button>
+        <button data-section="system" class="nav-btn w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50">Système</button>
+      </nav>
+      <main class="flex-1 p-6 overflow-auto">
+        <section id="sec-dashboard">
+          <h2 class="text-xl font-bold mb-4">Tableau de bord</h2>
+          <div id="kpi-grid" class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6"></div>
+          <h3 class="font-semibold mb-2">Diagnostics par jour (30 j)</h3>
+          <div id="diag-chart" class="bg-white rounded-lg p-4 shadow text-sm"></div>
+        </section>
+        <section id="sec-users" class="hidden">
+          <h2 class="text-xl font-bold mb-4">Utilisateurs</h2>
+          <div class="bg-white rounded-lg shadow overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-slate-50"><tr>
+                <th class="p-2 text-left">ID</th><th class="p-2 text-left">Email</th><th class="p-2">Rôle</th>
+                <th class="p-2">Actif</th><th class="p-2 text-left">Créé le</th><th class="p-2">Actions</th>
+              </tr></thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+        <section id="sec-fleets" class="hidden">
+          <h2 class="text-xl font-bold mb-4">Flottes</h2>
+          <div id="fleets-list" class="space-y-3"></div>
+        </section>
+        <section id="sec-alerts" class="hidden">
+          <h2 class="text-xl font-bold mb-4">Alertes récentes</h2>
+          <div id="alerts-list" class="space-y-2"></div>
+        </section>
+        <section id="sec-subscriptions" class="hidden">
+          <h2 class="text-xl font-bold mb-4">Abonnements</h2>
+          <div class="bg-white rounded-lg shadow overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-slate-50"><tr>
+                <th class="p-2 text-left">Utilisateur</th><th class="p-2">Plan</th><th class="p-2">Statut</th>
+                <th class="p-2 text-left">Expire</th>
+              </tr></thead>
+              <tbody id="subs-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+        <section id="sec-feedback" class="hidden">
+          <h2 class="text-xl font-bold mb-4">Feedback mécaniciens (IA)</h2>
+          <div id="feedback-list" class="space-y-2"></div>
+        </section>
+        <section id="sec-system" class="hidden">
+          <h2 class="text-xl font-bold mb-4">Système</h2>
+          <pre id="system-info" class="bg-white rounded-lg p-4 shadow text-sm"></pre>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="/admin/static/app.js"></script>
+</body>
+</html>

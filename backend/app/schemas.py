@@ -25,9 +25,78 @@ class UserOut(BaseModel):
     email: str
     full_name: str
     role: str
+    is_active: bool = True
 
     class Config:
         from_attributes = True
+
+
+class AdminUserOut(BaseModel):
+    id: int
+    email: str
+    full_name: str
+    role: str
+    is_active: bool
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class AdminUserUpdate(BaseModel):
+    role: str | None = None
+    is_active: bool | None = None
+
+
+class AdminDashboardOut(BaseModel):
+    user_count: int
+    fleet_count: int
+    vehicle_count: int
+    alerts_today: int
+    diagnostics_count: int
+
+
+class SubscriptionPlanOut(BaseModel):
+    id: str
+    name_fr: str
+    price_eur: float
+    features: list[str] | None = None
+    store_product_id: str | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class UserSubscriptionOut(BaseModel):
+    plan_id: str
+    plan_name: str
+    status: str
+    expires_at: datetime | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class SubscriptionVerifyRequest(BaseModel):
+    plan_id: str
+    store: str = "google_play"
+    receipt_token: str = "dev-stub"
+
+
+class SubscriptionVerifyOut(BaseModel):
+    status: str
+    plan_id: str
+    expires_at: datetime | None = None
+    message: str = "Abonnement activé (mode développement)"
+
+
+class AdminSubscriptionOut(BaseModel):
+    user_id: int
+    user_email: str
+    plan_id: str
+    status: str
+    expires_at: datetime | None = None
+    updated_at: datetime | None = None
 
 
 class VehicleCreate(BaseModel):

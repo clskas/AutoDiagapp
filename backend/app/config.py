@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     # Optional override; if unset, read from service account JSON (project_id).
     fcm_project_id: str = ""
 
+    # Bootstrap: allow POST /auth/register with role=admin when true (dev only)
+    allow_admin_register: bool = False
+
     class Config:
         env_file = ".env"
 

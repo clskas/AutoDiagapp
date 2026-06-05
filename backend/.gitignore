@@ -1,0 +1,3 @@
+# Local secrets / credentials
+.env
+firebase-service-account.json

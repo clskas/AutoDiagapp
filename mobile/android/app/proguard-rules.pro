@@ -1,0 +1,3 @@
+-keep class com.autodiag.auto_diag.** { *; }
+-keep class com.flutter.bluetooth.** { *; }
+-dontwarn com.flutter.bluetooth.**

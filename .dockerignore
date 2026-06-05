@@ -1,0 +1,10 @@
+.git
+.github
+auto_diag/build
+auto_diag/.dart_tool
+**/__pycache__
+**/.pytest_cache
+**/.env
+**/*.db
+docs
+_extracted_spec.txt

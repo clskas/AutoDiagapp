@@ -1,0 +1,14 @@
+# Secrets and credentials (never commit)
+backend/.env
+backend/firebase-service-account.json
+**/google-services.json
+**/GoogleService-Info.plist
+*.db
+
+# Local / IDE
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/
